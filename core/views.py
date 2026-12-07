@@ -16,6 +16,9 @@ TECH_PROGETTI_PERSONALI = [
     "Docker", "GitLab CI", "GitHub Actions",
 ]
 
+# Tecnologie mostrate come badge nella card "The New Own" della home
+TECH_TNO = ["Playwright", "Python", "Pytest", "Confluence", "Jira", "GitHub", "Vercel", "Supabase"]
+
 
 def build_video_embed(progetto):
     """Prepara i dati per l'embed video: priorità al file caricato, poi al link esterno."""
@@ -86,6 +89,7 @@ def _build_home_context(contact_form=None):
     exp_sellogic = Experience.objects.filter(azienda__icontains='Sellogic').first()
     exp_iliad = Experience.objects.filter(azienda__icontains='Iliad').first()
     exp_personali = Experience.objects.filter(azienda__icontains='Progetti personali').first()
+    exp_tno = Experience.objects.filter(azienda__icontains='The New Own').first()
 
     sellogic_tech = []
     if exp_sellogic:
@@ -120,6 +124,8 @@ def _build_home_context(contact_form=None):
         'exp_sellogic': exp_sellogic,
         'exp_iliad': exp_iliad,
         'exp_personali': exp_personali,
+        'exp_tno': exp_tno,
+        'tech_tno': TECH_TNO,
         'tech_personali': TECH_PROGETTI_PERSONALI,
         'sellogic_tech': sellogic_tech,
         'sellogic_sim': build_experience_sim(exp_sellogic),

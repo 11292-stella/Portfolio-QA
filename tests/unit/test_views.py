@@ -129,7 +129,7 @@ def test_pagina_recruiter_con_download(client):
     response = client.get(reverse("core:recruiter"))
     assert response.status_code == 200
     html = response.content.decode()
-    for file in ("Stella_Marucelli_CV_v6.pdf", "Stella_Marucelli_CV.docx", "Scheda_candidato_Stella_Marucelli.pdf"):
+    for file in ("Stella_Marucelli_CV_v7.pdf", "Stella_Marucelli_CV.docx", "Scheda_candidato_Stella_Marucelli.pdf"):
         assert file in html
     assert "25.000" in html
     assert "Impronto" not in html
@@ -154,7 +154,7 @@ def test_la_pagina_recruiter_non_mostra_la_pillola_che_rimanda_a_se_stessa(clien
 
 def test_file_scaricabili_esistono_negli_static():
     from django.contrib.staticfiles import finders
-    for file in ("core/cv/Stella_Marucelli_CV_v6.pdf", "core/cv/Stella_Marucelli_CV.docx",
+    for file in ("core/cv/Stella_Marucelli_CV_v7.pdf", "core/cv/Stella_Marucelli_CV.docx",
                  "core/cv/Scheda_candidato_Stella_Marucelli.pdf"):
         assert finders.find(file), f"manca il file statico {file}"
 
@@ -170,3 +170,29 @@ def test_home_mostra_l_esperienza_progetti_personali_dal_2024(client):
 def test_pagina_recruiter_mostra_la_data_di_nascita(client):
     html = client.get(reverse("core:recruiter")).content.decode()
     assert "02/11/1992" in html
+
+
+def test_home_mostra_l_esperienza_the_new_own(client):
+    """La migrazione 0015 crea l'esperienza "The New Own" (da novembre 2026, in corso)."""
+    html = client.get(reverse("core:home")).content.decode()
+    assert 'id="esperienza-the-new-own"' in html
+    assert "QA Automation Tester (collaborazione)" in html
+    assert "Playwright + Python" in html
+
+
+def test_progetto_eco_nel_silenzio_creato_dalla_migrazione(client):
+    """La migrazione 0015 aggiunge Eco nel Silenzio ai progetti e alla card "Progetti personali".
+    (Il conftest svuota i progetti: qui rilanciamo la funzione della migrazione.)"""
+    import importlib
+    from django.apps import apps
+    migrazione = importlib.import_module("core.migrations.0015_eco_nel_silenzio_e_the_new_own")
+    migrazione.aggiungi(apps, None)
+    migrazione.aggiungi(apps, None)  # una seconda volta non deve creare doppioni
+    assert Project.objects.filter(slug="eco-nel-silenzio").count() == 1
+    progetto = Project.objects.get(slug="eco-nel-silenzio")
+    assert progetto.in_evidenza and not progetto.progetto_principale
+    assert {"Spring Boot", "RabbitMQ"} <= set(progetto.tecnologie.values_list("nome", flat=True))
+    html = client.get(reverse("core:home")).content.decode()
+    assert html.count("Eco nel Silenzio (in sviluppo)") == 1
+    dettaglio = client.get(reverse("core:project_detail", args=["eco-nel-silenzio"]))
+    assert dettaglio.status_code == 200

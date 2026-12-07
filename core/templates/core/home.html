@@ -110,6 +110,29 @@
 
 {% endif %}
 
+{% if exp_tno %}
+<section class="mb-5" id="esperienza-the-new-own">
+    <p class="eyebrow">// esperienza — The New Own</p>
+
+    <div class="card project-card experience-card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                <div>
+                    <h5 class="card-title mb-1">{{ exp_tno.ruolo }}</h5>
+                    <span class="project-meta">{{ exp_tno.azienda }} · da remoto</span>
+                </div>
+                <span class="project-meta">{{ exp_tno.data_inizio|date:"M Y" }} — {% if exp_tno.data_fine %}{{ exp_tno.data_fine|date:"M Y" }}{% else %}oggi{% endif %}</span>
+            </div>
+            <div class="experience-desc">{{ exp_tno.descrizione|linebreaksbr }}</div>
+            <div class="mt-3">
+                {% for tech in tech_tno %}<span class="badge badge-tech me-1 mb-1">{{ tech }}</span>{% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endif %}
+
 {% if exp_personali %}
 <section class="mb-5" id="esperienza-progetti-personali">
     <p class="eyebrow">// esperienza — progetti personali</p>
