@@ -169,7 +169,7 @@ def test_home_mostra_l_esperienza_progetti_personali_dal_2024(client):
 
 def test_pagina_recruiter_mostra_la_data_di_nascita(client):
     html = client.get(reverse("core:recruiter")).content.decode()
-    assert "02/11/1992" in html
+    assert "11/02/1992" in html
 
 
 def test_home_mostra_l_esperienza_the_new_own(client):
