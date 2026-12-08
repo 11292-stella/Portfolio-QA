@@ -108,3 +108,33 @@ def test_migrazione_aggiunge_il_progetto_selenium_cucumber_con_video():
     assert Skill.objects.filter(nome__iexact="selenium").count() == 1
     assert build_video_embed(progetto) == {"type": "video", "src": migrazione.VIDEO}
     assert finders.find("core/video/selenium-cucumber-demo.mp4")
+
+
+def test_migrazione_mette_eco_nel_silenzio_come_primo_progetto_principale(client):
+    """La migrazione 0016 collega il video e mette Eco nel Silenzio come primo progetto principale."""
+    import importlib
+    from django.apps import apps
+    from django.contrib.staticfiles import finders
+    from django.urls import reverse
+    from core.models import Project
+    from core.views import build_video_embed
+
+    importlib.import_module("core.migrations.0014_progetto_qa_scenari_ai").aggiungi_progetto(apps, None)
+    importlib.import_module("core.migrations.0015_eco_nel_silenzio_e_the_new_own").aggiungi(apps, None)
+    migrazione = importlib.import_module("core.migrations.0016_eco_nel_silenzio_video_principale")
+    migrazione.metti_in_primo_piano(apps, None)
+    migrazione.metti_in_primo_piano(apps, None)                    # seconda volta: nessun effetto in più
+
+    eco = Project.objects.get(slug=migrazione.SLUG)
+    assert eco.progetto_principale
+    assert build_video_embed(eco) == {"type": "video", "src": migrazione.VIDEO}
+    assert finders.find("core/video/eco-nel-silenzio-demo.mp4")
+
+    principali = client.get(reverse("core:home")).context["progetti_principali"]
+    assert [p["progetto"].slug for p in principali] == [migrazione.SLUG, "qa-scenari-ai"]
+
+    eco.video_demo_url = "https://youtu.be/abc123"                 # video scelto dall'admin: non si tocca
+    eco.save()
+    migrazione.metti_in_primo_piano(apps, None)
+    eco.refresh_from_db()
+    assert eco.video_demo_url == "https://youtu.be/abc123"
